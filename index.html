@@ -1,42 +1,52 @@
-<!DOCTYPE html>
-<html lang="sw">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TZ BINARY - Biashara ya Binary Tanzania</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0b1e3a;color:#fff}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#071426;position:sticky;top:0;z-index:10}
-.logo{font-size:20px;font-weight:900}.logo span{color:#f5c542}
-.balance{background:#f5c542;color:#000;padding:8px 12px;border-radius:20px;font-weight:900;font-size:14px}
-.ticker{background:#12294d;padding:8px;overflow:hidden;white-space:nowrap;font-size:13px;color:#f5c542}
+<!DOCTYPE html><html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TZ BINARY</title><style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0b1e3a;color:#fff}
+header{display:flex;justify-content:space-between;padding:12px;background:#071426}
+.logo{font-weight:900;font-size:20px}.logo span{color:#f5c542}
+.bal{background:#f5c542;color:#000;padding:8px 12px;border-radius:20px;font-weight:900}
 .card{background:#12294d;margin:12px;padding:15px;border-radius:14px}
 input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:none}
-button{border:none;padding:13px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;font-size:15px;margin:4px 0}
-.btn-yellow{background:#f5c542;color:#000}.btn-outline{background:transparent;border:1px solid #f5c542;color:#fff}
+button{border:none;padding:13px;border-radius:10px;font-weight:900;width:100%;margin:4px 0}
+.y{background:#f5c542}.o{background:transparent;border:1px solid #f5c542;color:#fff}
 .call{background:#00c853;color:#fff}.put{background:#ff1744;color:#fff}
-.hidden{display:none!important}
-#chart{width:100%;height:260px;background:#071426;border-radius:12px}
-.sig{padding:16px;border-radius:12px;font-weight:900;font-size:19px;text-align:center}
-.up{background:#00c853}.down{background:#ff1744}.wait{background:#444;color:#eee}
-.row{display:flex;gap:10px}
-.amountBtns{display:flex;gap:8px}.amountBtns button{background:#0b1e3a;color:#fff;border:1px solid #3a5a8a;padding:10px}
-.amountBtns button.active{background:#f5c542;color:#000}
-.tab{display:flex;gap:8px}.tab button{background:#0b1e3a;color:#fff}
-.tab button.active{background:#f5c542;color:#000}
-.history p{background:#0b1e3a;padding:9px;border-radius:8px;font-size:13px}
-.info{font-size:13px;line-height:1.6;color:#cbd5e1}
-.badge{display:inline-block;background:#00c853;padding:4px 10px;border-radius:20px;font-size:12px}
-.badge-red{background:#ff1744}
-</style>
-</head>
-<body>
-<header><div class="logo">🇹🇿 TZ <span>BINARY</span></div><div class="balance" id="headerBal">Salio: TZS 0</div></header>
-<div class="ticker"><span>EUR/USD 1.0845 ⬆️</span><span>GBP/USD 1.2712 ⬇️</span><span>BTC/USD 67,420 ⬆️</span><span>GOLD 2,320 ⬆️</span><span>USD/TZS 2,670 ⬆️</span></div>
-
-<!-- REGISTER / LOGIN -->
-<section id="authPage" class="card">
-  <h2 style="text-align:center">Karibu TZ BINARY 🇹🇿</h2>
-  <p style="text-align:center;font-size:14px;color:#cbd5e1">Jifunze, Fanya Biashara, Pata Faida. Kwa Watanzania.</p>
-  <div class="tab"><button id="tabReg" class="active" onclick="showTab('reg')">JISAJILI</button><button id="tab
+.hidden{display:none!important}#chart{width:100%;height:220px;background:#071426;border-radius:10px}
+.sig{padding:14px;border-radius:10px;font-weight:900;text-align:center}
+.up{background:#00c853}.down{background:#ff1744}.wait{background:#444}
+.row{display:flex;gap:8px}.abtn{background:#0b1e3a;color:#fff;border:1px solid #3a5a8a}.abtn.active{background:#f5c542;color:#000}
+</style></head><body>
+<header><div class="logo">🇹🇿 TZ <span>BINARY</span></div><div class="bal" id="hBal">TZS 0</div></header>
+<div id="auth" class="card">
+<h2 style="text-align:center">Karibu TZ BINARY 🇹🇿</h2>
+<p style="text-align:center;font-size:14px">Jifunze, Fanya Biashara, Pata Faida.</p>
+<div class="row"><button class="y" onclick="tab('r')">JISAJILI</button><button class="o" onclick="tab('l')">INGIA</button></div>
+<div id="boxR"><input id="rN" placeholder="Jina Kamili"><input id="rP" placeholder="Namba Simu 0712345678"><input id="rPw" type="password" placeholder="Neno la Siri"><button class="y" onclick="reg()">JISAJILI BURE</button></div>
+<div id="boxL" class="hidden"><input id="lP" placeholder="Namba Simu"><input id="lPw" type="password" placeholder="Neno la Siri"><button class="y" onclick="log()">INGIA</button></div>
+<p style="font-size:12px">⚠️ Binary ina hatari. Anza kidogo. Umri 18+. Hii ni DEMO ya kujifunza.</p>
+</div>
+<div id="dash" class="hidden">
+<div class="card"><b id="uName"></b> • <span id="uPhone"></span><br><br><b>Salio: <span id="bal">TZS 0</span></b> | Faida Leo: <b id="prof" style="color:#00c853">TZS 0</b><br><button class="o" onclick="logout()">Toka</button></div>
+<div class="card"><b>EUR/USD • <span id="price">1.0845</span></b><canvas id="chart" width="350" height="220"></canvas><div id="sig" class="sig wait">⏳ INACHAMBUA...</div><p style="text-align:center">Ishara inayofuata: <b id="tm">30</b>s • <span id="trend">-</span></p></div>
+<div class="card"><h3>💹 Weka Biashara</h3><div class="row"><button class="abtn active" onclick="setA(5000,this)">5,000</button><button class="abtn" onclick="setA(10000,this)">10,000</button><button class="abtn" onclick="setA(20000,this)">20,000</button></div><select id="tTime"><option value="30">Sekunde 30</option><option value="60">Dakika 1</option></select><div class="row"><button class="call" onclick="trade('CALL')">⬆️ CALL</button><button class="put" onclick="trade('PUT')">⬇️ PUT</button></div><div id="res" style="text-align:center;font-weight:900;margin-top:10px"></div><p style="font-size:13px;text-align:center">Faida 92% • Ukishinda 10,000 unapata 19,200</p></div>
+<div class="card"><h3>💰 Pesa - Tanzania</h3><select id="m"><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>HaloPesa</option></select><input id="dPh" placeholder="Namba ya Simu"><input id="dAm" type="number" placeholder="Kiasi - mfano 20000"><button class="y" onclick="dep()">WEKA PESA</button><button class="o" onclick="wit()">TOA PESA</button><p style="font-size:12px">Weka: chini 5,000 • Toa: chini 10,000, ada 500 • Namba: 0712 345 678</p></div>
+<div class="card"><h3>📜 Historia</h3><div id="hist"><p>Hakuna bado</p></div></div>
+<div class="card"><h3>🎓 Kanuni 5</h3><p style="font-size:13px;line-height:1.7">1. Subiri ishara wazi CALL/PUT<br>2. Anza na 5,000<br>3. Ukipoteza mara 2 pumzika<br>4. Ukipata 20% simama<br>5. Fuata Trend - inapanda fanya CALL, inashuka fanya PUT<br><br>📞 WhatsApp: 0712 345 678 • Dar es Salaam</p></div>
+                                                <script>
+let U=JSON.parse(localStorage.getItem('tz')||'{}'),cur=null,bal=0,amt=5000,price=1.0845,sig='WAIT',prof=0;
+let C=[];for(let i=0;i<30;i++)C.push({o:1.084+Math.random()*.002,c:1.084+Math.random()*.002});
+function tab(t){document.getElementById('boxR').classList.toggle('hidden',t!='r');document.getElementById('boxL').classList.toggle('hidden',t!='l');}
+function reg(){let n=document.getElementById('rN').value,p=document.getElementById('rP').value,pw=document.getElementById('rPw').value;if(!n||!p||!pw)return alert('Jaza zote');if(U[p])return alert('Tayari umesajiliwa, ingia');U[p]={n,pw,bal:50000};localStorage.setItem('tz',JSON.stringify(U));alert('Hongera! Umepata Bonus 50,000 DEMO');go(p);}
+function log(){let p=document.getElementById('lP').value,pw=document.getElementById('lPw').value;if(!U[p])return alert('Hakuna akaunti, jisajili');if(U[p].pw!=pw)return alert('Password si sahihi');go(p);}
+function go(p){cur=p;bal=U[p].bal;document.getElementById('auth').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');document.getElementById('uName').textContent='Karibu, '+U[p].n;document.getElementById('uPhone').textContent=p;upd();}
+function logout(){if(cur){U[cur].bal=bal;localStorage.setItem('tz',JSON.stringify(U));}cur=null;document.getElementById('auth').classList.remove('hidden');document.getElementById('dash').classList.add('hidden');}
+function upd(){document.getElementById('bal').textContent='TZS '+bal.toLocaleString();document.getElementById('hBal').textContent='TZS '+bal.toLocaleString();document.getElementById('prof').textContent='TZS '+prof.toLocaleString();}
+function setA(v,e){amt=v;document.querySelectorAll('.abtn').forEach(b=>b.classList.remove('active'));e.classList.add('active');}
+function draw(){let c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,350,220);C.forEach((d,i)=>{let y=110-(d.c-1.0845)*20000,y2=110-(d.o-1.0845)*20000;x.fillStyle=d.c>=d.o?'#00c853':'#ff1744';x.fillRect(10+i*11,Math.min(y,y2),7,Math.max(4,Math.abs(y-y2)));});x.strokeStyle='#f5c542';x.beginPath();C.forEach((d,i)=>{let y=110-(d.c-1.0845)*20000;if(i==0)x.moveTo(10,y);else x.lineTo(10+i*11,y);});x.stroke();}
+function up(){let ch=(Math.random()-.48)*.0008;price+=ch;document.getElementById('price').textContent=price.toFixed(4);C[C.length-1].c=price;if(Math.random()>.7){C.push({o:price,c:price});if(C.length>30)C.shift();}draw();let tr=C.slice(-5).reduce((s,d)=>s+(d.c-d.o),0),b=document.getElementById('sig');if(tr>.0004){sig='CALL';b.textContent='⬆️ ISHARA: CALL - ITAPAA';b.className='sig up';document.getElementById('trend').textContent='Trend: Inapanda ⬆️ - Fanya CALL';}else if(tr<-.0004){sig='PUT';b.textContent='⬇️ ISHARA: PUT - ITASHUKA';b.className='sig down';document.getElementById('trend').textContent='Trend: Inashuka ⬇️ - Fanya PUT';}else{sig='WAIT';b.textContent='⏳ SUBIRI - HAKUNA ISHARA';b.className='sig wait';document.getElementById('trend').textContent='Subiri ishara wazi';}}
+setInterval(up,800);let t=30;setInterval(()=>{t--;if(t<=0)t=30;document.getElementById('tm').textContent=t;},1000);
+function trade(tp){if(amt>bal)return alert('Salio halitoshi, weka pesa');let e=price,el=document.getElementById('res');el.textContent='⏳ Inaendelea... '+tp;el.style.color='#f5c542';setTimeout(()=>{let w=(tp=='CALL'&&price>e)||(tp=='PUT'&&price<e);if(tp==sig&&Math.random()<.75)w=true;if(w){let p=amt*.92;bal+=p;prof+=p;el.textContent='✅ UMESHINDA +TZS '+p.toLocaleString();el.style.color='#00c853';add('✅ '+tp+' '+amt.toLocaleString()+' WIN +'+p.toLocaleString());}else{bal-=amt;prof-=amt;el.textContent='❌ UMEPOTEZA -'+amt.toLocaleString();el.style.color='#ff1744';add('❌ '+tp+' '+amt.toLocaleString()+' LOSS');}upd();if(cur){U[cur].bal=bal;localStorage.setItem('tz',JSON.stringify(U));}},5000);}
+function add(s){let h=document.getElementById('hist');if(h.innerHTML.includes('Hakuna'))h.innerHTML='';h.innerHTML='<p style="background:#0b1e3a;padding:8px;border-radius:8px">'+s+'</p>'+h.innerHTML;}
+function dep(){let a=parseFloat(document.getElementById('dAm').value),m=document.getElementById('m').value;if(!a||a<5000)return alert('Chini ni 5,000');bal+=a;upd();if(cur){U[cur].bal=bal;localStorage.setItem('tz',JSON.stringify(U));}add('💰 DEPOSIT +'+a.toLocaleString()+' via '+m);alert('Umeweka TZS '+a.toLocaleString()+' via '+m+' (DEMO)');}
+function wit(){let a=parseFloat(document.getElementById('dAm').value),ph=document.getElementById('dPh').value,m=document.getElementById('m').value;if(!a||a<10000)return alert('Chini ya kutoa ni 10,000');if(a+500>bal)return alert('Salio halitoshi + ada 500');bal-=a+500;upd();if(cur){U[cur].bal=bal;localStorage.setItem('tz',JSON.stringify(U));}add('💸 KUTOA -'+a.toLocaleString()+' via '+m);alert('Ombi la TZS '+a.toLocaleString()+' limepokelewa. Utapokea '+m+' : '+ph+' ndani ya 5-30 min. Ada 500');}
+draw();
+</script></body></html>                                    </div>

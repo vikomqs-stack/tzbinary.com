@@ -1,144 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TZ BINARY - Trading</title>
+<title>TZ BINARY - Biashara ya Binary Tanzania</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0b1e3a;color:#fff;padding:0}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#071426}
+body{margin:0;background:#0b1e3a;color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#071426;position:sticky;top:0;z-index:10}
 .logo{font-size:20px;font-weight:900}.logo span{color:#f5c542}
-.balance{background:#f5c542;color:#000;padding:8px 14px;border-radius:20px;font-weight:900}
+.balance{background:#f5c542;color:#000;padding:8px 12px;border-radius:20px;font-weight:900;font-size:14px}
 .ticker{background:#12294d;padding:8px;overflow:hidden;white-space:nowrap;font-size:13px;color:#f5c542}
-.ticker span{margin-right:25px}
-.card{background:#12294d;margin:12px;padding:14px;border-radius:14px}
-#chart{width:100%;height:280px;background:#071426;border-radius:12px;display:block}
-.signalBox{display:flex;gap:10px;margin:10px 0}
-.sig{flex:1;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:18px}
-.up{background:#00c853}.down{background:#ff1744}.wait{background:#333;color:#ccc}
-.row{display:flex;gap:10px}
-button{border:none;padding:14px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;font-size:16px}
-.call{background:#00c853;color:#fff}.put{background:#ff1744;color:#fff}
+.card{background:#12294d;margin:12px;padding:15px;border-radius:14px}
 input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:none}
+button{border:none;padding:13px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;font-size:15px;margin:4px 0}
+.btn-yellow{background:#f5c542;color:#000}.btn-outline{background:transparent;border:1px solid #f5c542;color:#fff}
+.call{background:#00c853;color:#fff}.put{background:#ff1744;color:#fff}
+.hidden{display:none!important}
+#chart{width:100%;height:260px;background:#071426;border-radius:12px}
+.sig{padding:16px;border-radius:12px;font-weight:900;font-size:19px;text-align:center}
+.up{background:#00c853}.down{background:#ff1744}.wait{background:#444;color:#eee}
+.row{display:flex;gap:10px}
 .amountBtns{display:flex;gap:8px}.amountBtns button{background:#0b1e3a;color:#fff;border:1px solid #3a5a8a;padding:10px}
 .amountBtns button.active{background:#f5c542;color:#000}
-#tradeResult{text-align:center;font-size:20px;font-weight:900;margin-top:10px;min-height:28px}
-.history p{background:#0b1e3a;padding:8px;border-radius:8px;font-size:13px}
+.tab{display:flex;gap:8px}.tab button{background:#0b1e3a;color:#fff}
+.tab button.active{background:#f5c542;color:#000}
+.history p{background:#0b1e3a;padding:9px;border-radius:8px;font-size:13px}
+.info{font-size:13px;line-height:1.6;color:#cbd5e1}
+.badge{display:inline-block;background:#00c853;padding:4px 10px;border-radius:20px;font-size:12px}
+.badge-red{background:#ff1744}
 </style>
 </head>
 <body>
-<header><div class="logo">💎 TZ <span>BINARY</span></div><div class="balance">Balance: $<span id="balance">1000.00</span></div></header>
-<div class="ticker"><span>EUR/USD 1.0845 ⬆️</span><span>GBP/USD 1.2712 ⬇️</span><span>BTC/USD 67420 ⬆️</span><span>GOLD 2320 ⬆️</span><span>USD/JPY 151.20 ⬇️</span></div>
+<header><div class="logo">🇹🇿 TZ <span>BINARY</span></div><div class="balance" id="headerBal">Salio: TZS 0</div></header>
+<div class="ticker"><span>EUR/USD 1.0845 ⬆️</span><span>GBP/USD 1.2712 ⬇️</span><span>BTC/USD 67,420 ⬆️</span><span>GOLD 2,320 ⬆️</span><span>USD/TZS 2,670 ⬆️</span></div>
 
-<div class="card">
-  <div style="display:flex;justify-content:space-between"><b>EUR/USD • 1M</b><b id="price" style="color:#f5c542">1.0845</b></div>
-  <canvas id="chart" width="350" height="280"></canvas>
-  <div class="signalBox">
-    <div id="signalBox" class="sig wait">ANALYZING...</div>
-  </div>
-  <div style="text-align:center;font-size:13px">Live Signal • Accuracy 87% • Next Signal in <b id="timer">30</b>s</div>
-</div>
-
-<div class="card">
-  <label>Amount</label>
-  <div class="amountBtns">
-    <button onclick="setAmt(10,this)" class="active">$10</button>
-    <button onclick="setAmt(50,this)">$50</button>
-    <button onclick="setAmt(100,this)">$100</button>
-    <button onclick="setAmt(500,this)">$500</button>
-  </div>
-  <label>Time</label>
-  <select id="tradeTime"><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="300">5 Minutes</option></select>
-  <div class="row" style="margin-top:10px">
-    <button class="call" onclick="trade('CALL')">⬆️ CALL / UP</button>
-    <button class="put" onclick="trade('PUT')">⬇️ PUT / DOWN</button>
-  </div>
-  <div id="tradeResult"></div>
-  <div style="text-align:center;margin-top:8px;font-size:13px">Payout: <b style="color:#00c853">92%</b> • Win = Amount + 92%</div>
-</div>
-
-<div class="card">
-  <h3>Trade History</h3>
-  <div id="history" class="history"><p>No trades yet</p></div>
-</div>
-
-<script>
-let balance = 1000;
-let amount = 10;
-let price = 1.0845;
-let candles = [];
-for(let i=0;i<30;i++){ candles.push({o:1.0840+Math.random()*0.002, c:1.0840+Math.random()*0.002}); }
-let signal = 'WAIT';
-
-function setAmt(v,el){ amount=v; document.querySelectorAll('.amountBtns button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
-
-function drawChart(){
-  const c=document.getElementById('chart'), ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.strokeStyle='#333'; ctx.beginPath(); ctx.moveTo(0,140); ctx.lineTo(350,140); ctx.stroke();
-  candles.forEach((cd,i)=>{
-    let x=10+i*11, y=140-(cd.c-1.0845)*20000;
-    let y2=140-(cd.o-1.0845)*20000;
-    ctx.strokeStyle = cd.c>=cd.o ? '#00c853' : '#ff1744';
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.fillRect(x, Math.min(y,y2), 7, Math.max(4, Math.abs(y-y2)));
-    ctx.beginPath(); ctx.moveTo(x+3, y-8); ctx.lineTo(x+3, y+8); ctx.stroke();
-  });
-  // Moving line
-  ctx.strokeStyle='#f5c542'; ctx.beginPath();
-  candles.forEach((cd,i)=>{ let y=140-(cd.c-1.0845)*20000; if(i==0) ctx.moveTo(10,y); else ctx.lineTo(10+i*11, y); });
-  ctx.stroke();
-}
-
-function updatePrice(){
-  let change = (Math.random()-0.48)*0.0008;
-  price += change;
-  document.getElementById('price').textContent = price.toFixed(4);
-  document.getElementById('price').style.color = change>=0 ? '#00c853' : '#ff1744';
-  let last = candles[candles.length-1];
-  last.c = price;
-  if(Math.random()>0.7){ candles.push({o:price, c:price}); if(candles.length>30) candles.shift(); }
-  drawChart();
-  // Signal Logic
-  let trend = candles.slice(-5).reduce((s,cd)=>s+(cd.c-cd.o),0);
-  let box=document.getElementById('signalBox');
-  if(trend>0.0004){ signal='CALL'; box.textContent='⬆️ STRONG CALL - UP SIGNAL'; box.className='sig up'; }
-  else if(trend<-0.0004){ signal='PUT'; box.textContent='⬇️ STRONG PUT - DOWN SIGNAL'; box.className='sig down'; }
-  else { signal='WAIT'; box.textContent='⏳ WAIT - NO CLEAR SIGNAL'; box.className='sig wait'; }
-}
-setInterval(updatePrice, 800);
-
-let countdown=30;
-setInterval(()=>{ countdown--; if(countdown<=0) countdown=30; document.getElementById('timer').textContent=countdown; },1000);
-
-function trade(type){
-  if(amount>balance) return alert('Insufficient balance');
-  let entryPrice=price;
-  let resultEl=document.getElementById('tradeResult');
-  resultEl.textContent='⏳ Trade Running... '+type+' @ '+entryPrice.toFixed(4);
-  resultEl.style.color='#f5c542';
-  let seconds=parseInt(document.getElementById('tradeTime').value);
-  // Use 5 sec demo for fast result
-  setTimeout(()=>{
-    let win = (type==='CALL' && price>entryPrice) || (type==='PUT' && price<entryPrice);
-    // Force win if follows signal 70%
-    if(type===signal && Math.random()<0.7) win=true;
-    if(win){
-      let profit=amount*0.92; balance+=profit;
-      resultEl.textContent='✅ WIN! +$'+profit.toFixed(2);
-      resultEl.style.color='#00c853';
-      document.getElementById('history').innerHTML='<p>✅ '+type+' $'+amount+' - WIN +$'+profit.toFixed(2)+' | '+entryPrice.toFixed(4)+' → '+price.toFixed(4)+'</p>'+document.getElementById('history').innerHTML;
-    } else {
-      balance-=amount;
-      resultEl.textContent='❌ LOSS! -$'+amount;
-      resultEl.style.color='#ff1744';
-      document.getElementById('history').innerHTML='<p>❌ '+type+' $'+amount+' - LOSS | '+entryPrice.toFixed(4)+' → '+price.toFixed(4)+'</p>'+document.getElementById('history').innerHTML;
-    }
-    document.getElementById('balance').textContent=balance.toFixed(2);
-  }, 5000);
-}
-drawChart();
-</script>
-</body>
-</html>
+<!-- REGISTER / LOGIN -->
+<section id="authPage" class="card">
+  <h2 style="text-align:center">Karibu TZ BINARY 🇹🇿</h2>
+  <p style="text-align:center;font-size:14px;color:#cbd5e1">Jifunze, Fanya Biashara, Pata Faida. Kwa Watanzania.</p>
+  <div class="tab"><button id="tabReg" class="active" onclick="showTab('reg')">JISAJILI</button><button id="tab

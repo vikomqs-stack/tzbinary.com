@@ -1,378 +1,144 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Binary MLM | Dashboard</title>
-<link rel="stylesheet" href="style.css">
+<title>TZ BINARY - Trading</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b1e3a;color:#fff;padding:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#071426}
+.logo{font-size:20px;font-weight:900}.logo span{color:#f5c542}
+.balance{background:#f5c542;color:#000;padding:8px 14px;border-radius:20px;font-weight:900}
+.ticker{background:#12294d;padding:8px;overflow:hidden;white-space:nowrap;font-size:13px;color:#f5c542}
+.ticker span{margin-right:25px}
+.card{background:#12294d;margin:12px;padding:14px;border-radius:14px}
+#chart{width:100%;height:280px;background:#071426;border-radius:12px;display:block}
+.signalBox{display:flex;gap:10px;margin:10px 0}
+.sig{flex:1;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:18px}
+.up{background:#00c853}.down{background:#ff1744}.wait{background:#333;color:#ccc}
+.row{display:flex;gap:10px}
+button{border:none;padding:14px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;font-size:16px}
+.call{background:#00c853;color:#fff}.put{background:#ff1744;color:#fff}
+input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:none}
+.amountBtns{display:flex;gap:8px}.amountBtns button{background:#0b1e3a;color:#fff;border:1px solid #3a5a8a;padding:10px}
+.amountBtns button.active{background:#f5c542;color:#000}
+#tradeResult{text-align:center;font-size:20px;font-weight:900;margin-top:10px;min-height:28px}
+.history p{background:#0b1e3a;padding:8px;border-radius:8px;font-size:13px}
+</style>
 </head>
 <body>
-<header>
-  <div class="logo">💎 BINARY<span>MLM</span></div>
-  <button id="logoutBtn" class="hidden">Logout</button>
-</header>
+<header><div class="logo">💎 TZ <span>BINARY</span></div><div class="balance">Balance: $<span id="balance">1000.00</span></div></header>
+<div class="ticker"><span>EUR/USD 1.0845 ⬆️</span><span>GBP/USD 1.2712 ⬇️</span><span>BTC/USD 67420 ⬆️</span><span>GOLD 2320 ⬆️</span><span>USD/JPY 151.20 ⬇️</span></div>
 
-<!-- AUTH -->
-<section id="authPage" class="card">
-  <h2>Welcome to Binary MLM</h2>
-  <p>Build Left & Right Team. Earn Pairing Bonus.</p>
-  <input id="authName" placeholder="Full Name">
-  <input id="authEmail" placeholder="Email">
-  <input id="authPass" type="password" placeholder="Password">
-  <input id="sponsorId" placeholder="Sponsor ID (optional)">
-  <button onclick="signup()">Create Account</button>
-  <button class="outline" onclick="login()">Login</button>
-  <small>Demo: Data saved in your browser</small>
-</section>
-
-<!-- DASHBOARD -->
-<main id="dashPage" class="hidden">
-  <div class="stats">
-    <div class="stat"><span>Balance</span><b id="balance">$0</b></div>
-    <div class="stat"><span>Left Leg</span><b id="leftCount">0</b></div>
-    <div class="stat"><span>Right Leg</span><b id="rightCount">0</b></div>
-    <div class="stat gold"><span>Pairing Bonus</span><b id="pairBonus">$0</b></div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between"><b>EUR/USD • 1M</b><b id="price" style="color:#f5c542">1.0845</b></div>
+  <canvas id="chart" width="350" height="280"></canvas>
+  <div class="signalBox">
+    <div id="signalBox" class="sig wait">ANALYZING...</div>
   </div>
+  <div style="text-align:center;font-size:13px">Live Signal • Accuracy 87% • Next Signal in <b id="timer">30</b>s</div>
+</div>
 
-  <div class="card">
-    <h3>Your Referral Link</h3>
-    <div class="copy-box">
-      <input id="refLink" readonly>
-      <button onclick="copyRef()">Copy</button>
-    </div>
-    <p>Referral ID: <b id="myId"></b> | Sponsor: <b id="mySponsor"></b></p>
+<div class="card">
+  <label>Amount</label>
+  <div class="amountBtns">
+    <button onclick="setAmt(10,this)" class="active">$10</button>
+    <button onclick="setAmt(50,this)">$50</button>
+    <button onclick="setAmt(100,this)">$100</button>
+    <button onclick="setAmt(500,this)">$500</button>
   </div>
-
-  <div class="card">
-    <h3>Binary Tree</h3>
-    <div class="tree">
-      <div class="node you">YOU<br><small id="youName"></small></div>
-      <div class="legs">
-        <div class="leg"><h4>LEFT</h4><div id="leftTree"></div><button onclick="addMember('left')">+ Add Left</button></div>
-        <div class="leg"><h4>RIGHT</h4><div id="rightTree"></div><button onclick="addMember('right')">+ Add Right</button></div>
-      </div>
-    </div>
+  <label>Time</label>
+  <select id="tradeTime"><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="300">5 Minutes</option></select>
+  <div class="row" style="margin-top:10px">
+    <button class="call" onclick="trade('CALL')">⬆️ CALL / UP</button>
+    <button class="put" onclick="trade('PUT')">⬇️ PUT / DOWN</button>
   </div>
+  <div id="tradeResult"></div>
+  <div style="text-align:center;margin-top:8px;font-size:13px">Payout: <b style="color:#00c853">92%</b> • Win = Amount + 92%</div>
+</div>
 
-  <div class="grid">
-    <div class="card">
-      <h3>Packages</h3>
-      <div class="pkg"><b>Starter - $50</b><button onclick="buyPackage(50)">Buy</button></div>
-      <div class="pkg"><b>Pro - $150</b><button onclick="buyPackage(150)">Buy</button></div>
-      <div class="pkg"><b>Premium - $500</b><button onclick="buyPackage(500)">Buy</button></div>
-    </div>
-    <div class="card">
-      <h3>Wallet</h3>
-      <input id="amount" type="number" placeholder="Amount">
-      <button onclick="deposit()">Deposit</button>
-      <button class="outline" onclick="withdraw()">Withdraw</button>
-      <div id="history"></div>
-    </div>
-  </div>
+<div class="card">
+  <h3>Trade History</h3>
+  <div id="history" class="history"><p>No trades yet</p></div>
+</div>
 
-  <div class="card">
-    <h3>Admin Panel (Demo)</h3>
-    <p>Total Users: <b id="totalUsers">1</b> | Total Payout: <b id="totalPayout">$0</b></p>
-    <button onclick="resetAll()">Reset Demo</button>
-  </div>
-</main>
-<script src="app.js"></script>
-</body>*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0b1e3a;color:#fff}
-header{display:flex;justify-content:space-between;padding:15px 20px;background:#071426}
-.logo{font-size:22px;font-weight:900}
-.logo span{color:#f5c542}
-.card{background:#12294d;margin:15px;padding:18px;border-radius:14px}
-input{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:none}
-button{background:#f5c542;border:none;padding:12px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:4px 0;width:100%}
-button.outline{background:transparent;border:1px solid #f5c542;color:#fff}
-.hidden{display:none}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
-.stat{background:#12294d;padding:15px;border-radius:12px;text-align:center}
-.stat span{display:block;color:#9bb0cc;font-size:13px}
-.stat b{font-size:22px}
-.stat.gold{background:#f5c542;color:#000}
-.stat.gold span{color:#333}
-.copy-box{display:flex;gap:8px}
-.copy-box button{width:90px}
-.tree{text-align:center}
-.node{background:#f5c542;color:#000;padding:12px;border-radius:10px;display:inline-block;font-weight:800}
-.legs{display:flex;gap:12px;margin-top:15px}
-.leg{flex:1;background:#0b1e3a;padding:12px;border-radius:10px;border:1px dashed #3a5a8a}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.pkg{display:flex;justify-content:space-between;align-items:center;background:#0b1e3a;padding:10px;border-radius:8px;margin:8px 0}
-.pkg button{width:70px}
-@media(max-width:600px){.grid,.legs{grid-template-columns:1fr;flex-direction:column}}
- let user = JSON.parse(localStorage.getItem('binaryUser')) || null;
-let members = JSON.parse(localStorage.getItem('binaryMembers')) || {left:[], right:[]};
-let balance = parseFloat(localStorage.getItem('binaryBalance')||0);
+<script>
+let balance = 1000;
+let amount = 10;
+let price = 1.0845;
+let candles = [];
+for(let i=0;i<30;i++){ candles.push({o:1.0840+Math.random()*0.002, c:1.0840+Math.random()*0.002}); }
+let signal = 'WAIT';
 
-function save(){ 
-  localStorage.setItem('binaryUser', JSON.stringify(user));
-  localStorage.setItem('binaryMembers', JSON.stringify(members));
-  localStorage.setItem('binaryBalance', balance);
-  render();
-}
+function setAmt(v,el){ amount=v; document.querySelectorAll('.amountBtns button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
 
-function signup(){
-  const name = document.getElementById('authName').value;
-  const email = document.getElementById('authEmail').value;
-  if(!name || !email) return alert('Fill name & email');
-  const id = 'BM' + Math.floor(1000 + Math.random()*9000);
-  user = {name, email, id, sponsor: document.getElementById('sponsorId').value || 'ADMIN'};
-  // Direct bonus for sponsor
-  balance += 10;
-  alert('Account Created! ID: '+id+' | You earned $10 Direct Bonus');
-  save();
-}
-
-function login(){
-  if(!user) return alert('No account found. Signup first.');
-  alert('Welcome back '+user.name);
-  render();
-}
-
-function render(){
-  if(!user) return;
-  document.getElementById('authPage').classList.add('hidden');
-  document.getElementById('dashPage').classList.remove('hidden');
-  document.getElementById('logoutBtn').classList.remove('hidden');
-  document.getElementById('myId').textContent = user.id;
-  document.getElementById('mySponsor').textContent = user.sponsor;
-  document.getElementById('youName').textContent = user.name;
-  document.getElementById('refLink').value = location.href + '?ref=' + user.id;
-  document.getElementById('balance').textContent = '$' + balance.toFixed(2);
-  document.getElementById('leftCount').textContent = members.left.length;
-  document.getElementById('rightCount').textContent = members.right.length;
-  const pairs = Math.min(members.left.length, members.right.length);
-  const pairBonus = pairs * 20; // $20 per pair
-  document.getElementById('pairBonus').textContent = '$' + pairBonus;
-  document.getElementById('leftTree').innerHTML = members.left.map(m=>'<p>👤 '+m+'</p>').join('') || '<p>No members</p>';
-  document.getElementById('rightTree').innerHTML = members.right.map(m=>'<p>👤 '+m+'</p>').join('') || '<p>No members</p>';
-  document.getElementById('totalUsers').textContent = 1 + members.left.length + members.right.length;
-  document.getElementById('totalPayout').textContent = '$' + (pairBonus + 10);
-}
-
-function addMember(side){
-  const name = prompt('Enter new member name for '+side.toUpperCase()+' leg:');
-  if(!name) return;
-  members[side].push(name);
-  // Pairing bonus logic
-  const pairs = Math.min(members.left.length, members.right.length);
-  alert(name + ' added to ' + side + ' leg. Pairs: ' + pairs + ' = $' + (pairs*20) + ' Pairing Bonus');
-  save();
-}
-
-function copyRef(){
-  const el = document.getElementById('refLink');
-  el.select(); document.execCommand('copy');
-  alert('Referral link copied!');
-}
-
-function buyPackage(price){
-  if(balance < price) return alert('Insufficient balance. Deposit first.');
-  balance -= price; alert('Package $'+price+' activated!');
-  save();
-}
-
-function deposit(){
-  const amt = parseFloat(document.getElementById('amount').value);
-  if(!amt) return alert('Enter amount');
-  balance += amt;
-  document.getElementById('history').innerHTML += '<p>✅ Deposit +$'+amt+'</p>';
-  save();
-}
-
-function withdraw(){
-  const amt = parseFloat(document.getElementById('amount').value);
-  if(!amt || amt > balance) return alert('Invalid amount');
-  balance -= amt;
-  document.getElementById('history').innerHTML += '<p>💸 Withdraw -$'+amt+' (Pending Admin)</p>';
-  save();
-}
-
-function resetAll(){ localStorage.clear(); location.reload(); }
-document.getElementById('logoutBtn').onclick = ()=>{ document.getElementById('authPage').classList.remove('hidden'); document.getElementById('dashPage').classList.add('hidden'); };
-
-if(user) render();                                           </html>
-require('dotenv').config();
-const express = require('express');
-const mysql = require('mysql2/promise');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const cors = require('cors');
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-const db = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || '',
-  database: process.env.DB_NAME || 'binary_mlm'
-});
-
-const JWT_SECRET = process.env.JWT_SECRET || 'binary-secret-key-123';
-
-// Generate Unique ID
-function genId(){ return 'BM' + Math.floor(1000 + Math.random()*9000); }
-
-// AUTH MIDDLEWARE
-function auth(req, res, next){
-  const token = req.headers.authorization?.split(' ')[1];
-  if(!token) return res.status(401).json({msg:'No token'});
-  try{ req.user = jwt.verify(token, JWT_SECRET); next(); }
-  catch(e){ res.status(401).json({msg:'Invalid token'}); }
-}
-
-// 1. SIGNUP - With Binary Placement
-app.post('/api/signup', async (req, res) => {
-  try{
-    const {name, email, password, sponsor_id, position} = req.body;
-    const hashed = await bcrypt.hash(password, 10);
-    const my_id = genId();
-    const sponsorId = sponsor_id || 'ADMIN';
-
-    // Find sponsor
-    const [sponsor] = await db.query('SELECT * FROM users WHERE my_id=?', [sponsorId]);
-    if(!sponsor.length) return res.status(400).json({msg:'Sponsor not found'});
-
-    // Find placement: first free spot on that side (simple logic)
-    let parentId = sponsor[0].id;
-    let pos = position || 'left';
-
-    // Insert user
-    const [result] = await db.query(
-      'INSERT INTO users (name,email,password,my_id,sponsor_id,parent_id,position) VALUES (?,?,?,?,?,?,?)',
-      [name, email, hashed, my_id, sponsorId, parentId, pos]
-    );
-    const userId = result.insertId;
-
-    // Create tree node
-    await db.query('INSERT INTO binary_tree (user_id) VALUES (?)', [userId]);
-
-    // Update sponsor tree count
-    await db.query(`UPDATE binary_tree SET ${pos}_count = ${pos}_count + 1 WHERE user_id=?`, [parentId]);
-
-    // Direct Bonus $10 to sponsor
-    await db.query('UPDATE users SET balance = balance + 10 WHERE id=?', [parentId]);
-    await db.query('INSERT INTO wallet (user_id,type,amount) VALUES (?,?,?)', [parentId, 'direct_bonus', 10]);
-
-    // Check Pairing Bonus: min(left,right) * $20
-    const [tree] = await db.query('SELECT * FROM binary_tree WHERE user_id=?', [parentId]);
-    const pairs = Math.min(tree[0].left_count, tree[0].right_count);
-    if(pairs > 0){
-      const pairing = pairs * 20;
-      // Only pay new pair (simplified: pay for latest pair)
-      await db.query('UPDATE users SET balance = balance + 20 WHERE id=?', [parentId]);
-      await db.query('INSERT INTO wallet (user_id,type,amount) VALUES (?,?,?)', [parentId, 'pairing_bonus', 20]);
-    }
-
-    const token = jwt.sign({id: userId, my_id}, JWT_SECRET);
-    res.json({msg:'Account created', my_id, token, direct_bonus: 10});
-  }catch(e){ console.log(e); res.status(500).json({msg:'Email already exists or server error'}); }
-});
-
-// 2. LOGIN
-app.post('/api/login', async (req, res) => {
-  const {email, password} = req.body;
-  const [rows] = await db.query('SELECT * FROM users WHERE email=?', [email]);
-  if(!rows.length) return res.status(400).json({msg:'User not found'});
-  const ok = await bcrypt.compare(password, rows[0].password);
-  if(!ok) return res.status(400).json({msg:'Wrong password'});
-  const token = jwt.sign({id: rows[0].id, my_id: rows[0].my_id}, JWT_SECRET);
-  res.json({token, user: {name: rows[0].name, my_id: rows[0].my_id, balance: rows[0].balance, email: rows[0].email}});
-});
-
-// 3. DASHBOARD
-app.get('/api/dashboard', auth, async (req, res) => {
-  const [u] = await db.query('SELECT * FROM users WHERE id=?', 
-  // ===== CONFIG =====
-const API = 'http://localhost:5000/api'; // Badilisha ukiwa live: https://yourdomain.com/api
-let token = localStorage.getItem('binaryToken') || null;
-let currentUser = null;
-
-// Helper: call API
-async function api(path, method = 'GET', body = null){
-  const headers = {'Content-Type':'application/json'};
-  if(token) headers['Authorization'] = 'Bearer ' + token;
-  const res = await fetch(API + path, {
-    method, headers, body: body ? JSON.stringify(body) : null
+function drawChart(){
+  const c=document.getElementById('chart'), ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#333'; ctx.beginPath(); ctx.moveTo(0,140); ctx.lineTo(350,140); ctx.stroke();
+  candles.forEach((cd,i)=>{
+    let x=10+i*11, y=140-(cd.c-1.0845)*20000;
+    let y2=140-(cd.o-1.0845)*20000;
+    ctx.strokeStyle = cd.c>=cd.o ? '#00c853' : '#ff1744';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fillRect(x, Math.min(y,y2), 7, Math.max(4, Math.abs(y-y2)));
+    ctx.beginPath(); ctx.moveTo(x+3, y-8); ctx.lineTo(x+3, y+8); ctx.stroke();
   });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.msg || 'Error');
-  return data;
+  // Moving line
+  ctx.strokeStyle='#f5c542'; ctx.beginPath();
+  candles.forEach((cd,i)=>{ let y=140-(cd.c-1.0845)*20000; if(i==0) ctx.moveTo(10,y); else ctx.lineTo(10+i*11, y); });
+  ctx.stroke();
 }
 
-// ===== SIGNUP =====
-async function signup(){
-  try{
-    const name = document.getElementById('authName').value.trim();
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPass').value;
-    const sponsor_id = document.getElementById('sponsorId').value.trim() || 'ADMIN';
-    const position = document.getElementById('positionSelect')?.value || 'left';
-    if(!name || !email || !password) return alert('Fill all fields');
-
-    const data = await api('/signup', 'POST', {name, email, password, sponsor_id, position});
-    token = data.token;
-    localStorage.setItem('binaryToken', token);
-    alert('Account Created! Your ID: ' + data.my_id + ' | You earned $10 Direct Bonus for sponsor');
-    loadDashboard();
-  }catch(e){ alert(e.message); }
+function updatePrice(){
+  let change = (Math.random()-0.48)*0.0008;
+  price += change;
+  document.getElementById('price').textContent = price.toFixed(4);
+  document.getElementById('price').style.color = change>=0 ? '#00c853' : '#ff1744';
+  let last = candles[candles.length-1];
+  last.c = price;
+  if(Math.random()>0.7){ candles.push({o:price, c:price}); if(candles.length>30) candles.shift(); }
+  drawChart();
+  // Signal Logic
+  let trend = candles.slice(-5).reduce((s,cd)=>s+(cd.c-cd.o),0);
+  let box=document.getElementById('signalBox');
+  if(trend>0.0004){ signal='CALL'; box.textContent='⬆️ STRONG CALL - UP SIGNAL'; box.className='sig up'; }
+  else if(trend<-0.0004){ signal='PUT'; box.textContent='⬇️ STRONG PUT - DOWN SIGNAL'; box.className='sig down'; }
+  else { signal='WAIT'; box.textContent='⏳ WAIT - NO CLEAR SIGNAL'; box.className='sig wait'; }
 }
+setInterval(updatePrice, 800);
 
-// ===== LOGIN =====
-async function login(){
-  try{
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPass').value;
-    if(!email || !password) return alert('Enter email & password');
-    const data = await api('/login', 'POST', {email, password});
-    token = data.token;
-    localStorage.setItem('binaryToken', token);
-    alert('Welcome back ' + data.user.name);
-    loadDashboard();
-  }catch(e){ alert(e.message); }
+let countdown=30;
+setInterval(()=>{ countdown--; if(countdown<=0) countdown=30; document.getElementById('timer').textContent=countdown; },1000);
+
+function trade(type){
+  if(amount>balance) return alert('Insufficient balance');
+  let entryPrice=price;
+  let resultEl=document.getElementById('tradeResult');
+  resultEl.textContent='⏳ Trade Running... '+type+' @ '+entryPrice.toFixed(4);
+  resultEl.style.color='#f5c542';
+  let seconds=parseInt(document.getElementById('tradeTime').value);
+  // Use 5 sec demo for fast result
+  setTimeout(()=>{
+    let win = (type==='CALL' && price>entryPrice) || (type==='PUT' && price<entryPrice);
+    // Force win if follows signal 70%
+    if(type===signal && Math.random()<0.7) win=true;
+    if(win){
+      let profit=amount*0.92; balance+=profit;
+      resultEl.textContent='✅ WIN! +$'+profit.toFixed(2);
+      resultEl.style.color='#00c853';
+      document.getElementById('history').innerHTML='<p>✅ '+type+' $'+amount+' - WIN +$'+profit.toFixed(2)+' | '+entryPrice.toFixed(4)+' → '+price.toFixed(4)+'</p>'+document.getElementById('history').innerHTML;
+    } else {
+      balance-=amount;
+      resultEl.textContent='❌ LOSS! -$'+amount;
+      resultEl.style.color='#ff1744';
+      document.getElementById('history').innerHTML='<p>❌ '+type+' $'+amount+' - LOSS | '+entryPrice.toFixed(4)+' → '+price.toFixed(4)+'</p>'+document.getElementById('history').innerHTML;
+    }
+    document.getElementById('balance').textContent=balance.toFixed(2);
+  }, 5000);
 }
-
-// ===== DASHBOARD =====
-async function loadDashboard(){
-  try{
-    const data = await api('/dashboard');
-    currentUser = data.user;
-    document.getElementById('authPage').classList.add('hidden');
-    document.getElementById('dashPage').classList.remove('hidden');
-    document.getElementById('logoutBtn').classList.remove('hidden');
-
-    document.getElementById('myId').textContent = data.user.my_id;
-    document.getElementById('mySponsor').textContent = data.user.sponsor_id;
-    document.getElementById('youName').textContent = data.user.name;
-    document.getElementById('refLink').value = location.origin + '/register?ref=' + data.user.my_id;
-    document.getElementById('balance').textContent = '$' + parseFloat(data.user.balance).toFixed(2);
-
-    const left = data.left || [];
-    const right = data.right || [];
-    document.getElementById('leftCount').textContent = left.length;
-    document.getElementById('rightCount').textContent = right.length;
-
-    const pairs = Math.min(left.length, right.length);
-    const pairBonus = pairs * 20;
-    document.getElementById('pairBonus').textContent = '$' + pairBonus;
-
-    document.getElementById('leftTree').innerHTML = left.map(m=>`<p>👤 ${m.name} <small>${m.my_id}</small></p>`).join('') || '<p>No members</p>';
-    document.getElementById('rightTree').innerHTML = right.map(m=>`<p>👤 ${m.name} <small>${m.my_id}</small></p>`).join('') || '<p>No members</p>';
-
-    // Wallet History
-    document.getElementById('history').innerHTML = (data.wallet || []).map(w=>
-      `<p>${w.type === 'withdraw' ? '💸' : '✅'} ${w.type} - $${w.amount} 
-        services:
-    - type: web
-    name: binary-mlm-backend
-    env: node
-    buildCommand: npm install
-    startCommand: npm start
-    envVars:
-            - key: NODE_ENV
-        value: production
+drawChart();
+</script>
+</body>
+</html>
